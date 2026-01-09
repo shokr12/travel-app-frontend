@@ -118,8 +118,6 @@ Open a Pull Request
 
 This project is open-source and free to use.
 
-(Add your preferred license here — e.g., MIT, Apache 2.0, GPL, or none.)
-
 📞 Contact
 
 If you want to reach out:
