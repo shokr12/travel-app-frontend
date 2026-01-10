@@ -37,8 +37,8 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
           localStorage.setItem("token", data.token);
           onAuth(data.token, data.user);
         } else {
-          setAuthMode("login");
-          alert("Account created! Please login.");
+          localStorage.setItem("token", data.token);
+          onAuth(data.token, data.user);
         }
       } else {
         alert(data.message || "Authentication failed");
