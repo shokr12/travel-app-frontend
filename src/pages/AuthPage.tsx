@@ -69,6 +69,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
           {["login", "signup"].map((mode) => (
             <button
               key={mode}
+              type="button"
               onClick={() => setAuthMode(mode as "login" | "signup")}
               className={`flex-1 py-3 rounded-xl font-medium transition-all ${
                 authMode === mode
