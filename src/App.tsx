@@ -23,6 +23,7 @@ export default function App() {
   );
 
   const handleAuth = (newToken: string, newUser: User) => {
+    console.log("App: handleAuth called with token:", newToken ? "PRESENT" : "MISSING");
     setToken(newToken);
     setUser(newUser);
     localStorage.setItem("token", newToken);

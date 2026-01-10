@@ -35,41 +35,56 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
       });
 
       const data = await res.json();
+      console.log(`${authMode} response:`, data);
       if (res.ok) {
         // Use a consistent way to extract token and user
         let token = data.token || data.data?.token;
         let user = data.user || data.data?.user;
+        console.log("Extracted token:", token);
+        console.log("Extracted user:", user);
 
         // Force a login if signup didn't return a token (common in some APIs)
         if (authMode === "signup" && !token) {
+          console.log("AuthPage: Signup success, but no token. Starting auto-login delay...");
           try {
+            // Give backend a moment to persist the user
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            console.log("AuthPage: Attempting auto-login now...");
             const loginRes = await fetch(`${API_BASE}/login`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email: authData.email, password: authData.password }),
+              body: JSON.stringify({ 
+                email: authData.email, 
+                password: authData.password 
+              }),
             });
+            
             if (loginRes.ok) {
               const loginData = await loginRes.json();
+              console.log("AuthPage: Auto-login success:", loginData);
               token = loginData.token || loginData.data?.token;
               user = loginData.user || loginData.data?.user;
+            } else {
+              console.warn("AuthPage: Auto-login response not OK:", loginRes.status);
             }
           } catch (e) {
-            console.error("Auto-login failed:", e);
+            console.error("AuthPage: Auto-login exception:", e);
           }
         }
 
         if (token) {
+          console.log("AuthPage: Success with token, calling onAuth and navigate");
           localStorage.setItem("token", token);
           if (user) localStorage.setItem("user", JSON.stringify(user));
           
-          // Call the parent update
           onAuth(token, user);
-          
-          // Clear loading and navigate
           setLoading(false);
+          // Standard login logic usually works here
           navigate("/flights", { replace: true });
         } else if (authMode === "signup") {
-          alert("Account created! Please sign in with your details.");
+          console.log("AuthPage: Signup success but NO TOKEN found");
+          alert("Account created successfully! Please sign in.");
           setAuthMode("login");
           setLoading(false);
         }
@@ -103,6 +118,7 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
           {["login", "signup"].map((mode) => (
             <button
               key={mode}
+              type="button"
               onClick={() => setAuthMode(mode as "login" | "signup")}
               className={`flex-1 py-3 rounded-xl font-medium transition-all ${
                 authMode === mode
