@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { MapPin, Calendar, Search, Hotel, Check, BedDouble } from "lucide-react";
 import { Navigate } from "react-router-dom";
 
-const API_BASE = "travel-app-backend-production-1aeb.up.railway.app/api/v1";
+const API_BASE = "https://travel-app-backend-production-1aeb.up.railway.app/api/v1";
 
 interface HotelItem {
   ID: number;
