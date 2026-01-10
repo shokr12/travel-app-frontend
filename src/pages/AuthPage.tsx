@@ -33,12 +33,35 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
 
       const data = await res.json();
       if (res.ok) {
-        if (authMode === "login") {
-          localStorage.setItem("token", data.token);
-          onAuth(data.token, data.user);
+        let token = data.token;
+        let user = data.user;
+
+        // If signup was successful but didn't return a token, log the user in automatically
+        if (authMode === "signup" && !token) {
+          try {
+            const loginRes = await fetch(`${API_BASE}/login`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: authData.email, password: authData.password }),
+            });
+            if (loginRes.ok) {
+              const loginData = await loginRes.json();
+              token = loginData.token;
+              user = loginData.user;
+            }
+          } catch (loginErr) {
+            console.error("Auto-login failed:", loginErr);
+          }
+        }
+
+        if (token) {
+          localStorage.setItem("token", token);
+          onAuth(token, user);
         } else {
-          localStorage.setItem("token", data.token);
-          onAuth(data.token, data.user);
+          // If we still don't have a token after signup (and auto-login attempt),
+          // at least notify the user that signup worked.
+          alert("Account created successfully! Please sign in.");
+          setAuthMode("login");
         }
       } else {
         alert(data.message || "Authentication failed");
