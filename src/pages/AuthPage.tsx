@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Plane, User, Mail, Lock, ArrowRight, Sparkles } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const API_BASE = "https://travel-app-backend-production-1aeb.up.railway.app/api/v1";
 
@@ -8,6 +9,7 @@ interface AuthPageProps {
 }
 
 export default function AuthPage({ onAuth }: AuthPageProps) {
+  const navigate = useNavigate();
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [loading, setLoading] = useState(false);
   const [authData, setAuthData] = useState({
@@ -33,8 +35,9 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
 
       const data = await res.json();
       if (res.ok) {
-        let token = data.token;
-        let user = data.user;
+        // Robustly check for token and user in case they are nested in a 'data' property
+        let token = data.token || data.data?.token;
+        let user = data.user || data.data?.user;
 
         // If signup was successful but didn't return a token, log the user in automatically
         if (authMode === "signup" && !token) {
@@ -46,8 +49,8 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
             });
             if (loginRes.ok) {
               const loginData = await loginRes.json();
-              token = loginData.token;
-              user = loginData.user;
+              token = loginData.token || loginData.data?.token;
+              user = loginData.user || loginData.data?.user;
             }
           } catch (loginErr) {
             console.error("Auto-login failed:", loginErr);
@@ -56,7 +59,12 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
 
         if (token) {
           localStorage.setItem("token", token);
+          if (user) {
+            localStorage.setItem("user", JSON.stringify(user));
+          }
           onAuth(token, user);
+          // Explicitly navigate to ensure the redirect happens immediately
+          navigate("/flights");
         } else {
           // If we still don't have a token after signup (and auto-login attempt),
           // at least notify the user that signup worked.
