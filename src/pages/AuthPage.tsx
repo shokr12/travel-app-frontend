@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Plane, User, Mail, Lock, ArrowRight, Sparkles } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const API_BASE = "https://travel-app-backend-production-1aeb.up.railway.app/api/v1";
 
@@ -15,6 +16,8 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
     password: "",
     name: "",
   });
+
+  const navigate = useNavigate();
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,25 +36,51 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
 
       const data = await res.json();
       if (res.ok) {
-        if (authMode === "login") {
-          localStorage.setItem("token", data.token);
-          onAuth(data.token, data.user);
-        } else {
-          localStorage.setItem("token", data.token);
-          onAuth(data.token, data.user);
-          setAuthMode("login");
+        // Use a consistent way to extract token and user
+        let token = data.token || data.data?.token;
+        let user = data.user || data.data?.user;
 
-          alert("Account created! Please login.");
+        // Force a login if signup didn't return a token (common in some APIs)
+        if (authMode === "signup" && !token) {
+          try {
+            const loginRes = await fetch(`${API_BASE}/login`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: authData.email, password: authData.password }),
+            });
+            if (loginRes.ok) {
+              const loginData = await loginRes.json();
+              token = loginData.token || loginData.data?.token;
+              user = loginData.user || loginData.data?.user;
+            }
+          } catch (e) {
+            console.error("Auto-login failed:", e);
+          }
+        }
+
+        if (token) {
+          localStorage.setItem("token", token);
+          if (user) localStorage.setItem("user", JSON.stringify(user));
+          
+          // Call the parent update
+          onAuth(token, user);
+          
+          // Clear loading and navigate
+          setLoading(false);
+          navigate("/flights", { replace: true });
+        } else if (authMode === "signup") {
+          alert("Account created! Please sign in with your details.");
+          setAuthMode("login");
           setLoading(false);
         }
       } else {
-        alert(data.message || "Authentication failed");
+        alert(data.message || "Failed. Please try again.");
         setLoading(false);
       }
     } catch (err) {
-      alert("Network error. Please try again.");
+      alert("Connection error.");
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
