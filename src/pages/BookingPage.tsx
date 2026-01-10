@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Plane, Hotel, MapPin, Clock, Calendar, BedDouble } from "lucide-react";
 
-const API_BASE = "travel-app-backend-production-1aeb.up.railway.app";
+const API_BASE = "travel-app-backend-production-1aeb.up.railway.app/api/v1";
 
 interface Flight {
   ID: number;

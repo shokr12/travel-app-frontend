@@ -1,4 +1,4 @@
-const API_BASE = "travel-app-backend-production-1aeb.up.railway.app";
+const API_BASE = "travel-app-backend-production-1aeb.up.railway.app/api/v1";
 
 export const authService = {
   login: async (email: string, password: string) => {

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { FileText, Globe, Calendar, Flag, Send, CheckCircle, XCircle, Clock } from "lucide-react";
 import { CountryDropdown } from "react-country-region-selector";
 
-const API_BASE = "travel-app-backend-production-1aeb.up.railway.app";
+const API_BASE = "travel-app-backend-production-1aeb.up.railway.app/api/v1";
 
 interface Visa {
   id: number;

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Plane, User, Mail, Lock, ArrowRight, Sparkles } from "lucide-react";
 
-const API_BASE = "travel-app-backend-production-1aeb.up.railway.app";
+const API_BASE = "travel-app-backend-production-1aeb.up.railway.app/api/v1";
 
 interface AuthPageProps {
   onAuth: (token: string, user: any) => void;
