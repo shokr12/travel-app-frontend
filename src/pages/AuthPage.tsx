@@ -33,8 +33,13 @@ export default function AuthPage({ onAuth }: AuthPageProps) {
 
       const data = await res.json();
       if (res.ok) {
-        localStorage.setItem("token", data.token);
-        onAuth(data.token, data.user);
+        if (authMode === "login") {
+          localStorage.setItem("token", data.token);
+          onAuth(data.token, data.user);
+        } else {
+          setAuthMode("login");
+          alert("Account created! Please login.");
+        }
       } else {
         alert(data.message || "Authentication failed");
       }
